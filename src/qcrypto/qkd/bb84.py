@@ -190,7 +190,9 @@ def run_bb84(
     channel
         Channel and detectors (default: ideal).
     eve
-        Optional eavesdropper acting before the fibre.
+        Optional eavesdropper acting before the fibre. If her record contains a
+        boolean ``"bypass_fibre"`` mask, those pulses skip the fibre loss (she has
+        replaced it by a lossless line) and meet only Bob's detector efficiency.
 
     Returns
     -------
@@ -213,7 +215,7 @@ def run_bb84(
     if eve is not None:
         photons, theta, record = eve(photons, theta, rng)
     bob_bases = random_bits(rng, n, p_one=1 - config.bob_z_probability)
-    clicks = detect(photons, theta, bob_bases, channel, rng)
+    clicks = detect(photons, theta, bob_bases, channel, rng, record.get("bypass_fibre"))
     detected, bob_bits = resolve_clicks(clicks, rng)
     sifted = sift(alice_bases, bob_bases, detected)
     estimate = estimate_qber(

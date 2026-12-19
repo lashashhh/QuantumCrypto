@@ -4,7 +4,7 @@ A running log of what has been built, what went wrong along the way and how it
 was fixed, the deviations from `PLAN.md`, and the status of every reference.
 Updated at the end of every phase. Dates are 2026-12-18 unless stated.
 
-**Status:** Phases 0–9 complete, plus a citation clean-up pass. 929 tests pass
+**Status:** Phases 0–10 complete, plus a citation clean-up pass. 958 tests pass
 (about 5 min; `-m "not slow"` skips the 15 slow ones), `ruff` is clean, every `qkd/`
 module has 100 % branch coverage and the Phase 5 modules 99–100 %. Nothing has been
 committed to git yet.
@@ -937,6 +937,113 @@ branch coverage. The E9 re-run after the fix reproduced the first run exactly (s
 
 ---
 
+## Phase 10 — PNS attack and decoy defence (B4)
+
+**Sources checked before use** (full text read)
+- Brassard, Lütkenhaus, Mor & Sanders, "Limitations on practical quantum cryptography",
+  PRL 85, 1330–1333 (2000), doi:10.1103/PhysRevLett.85.1330, arXiv:quant-ph/9911054.
+  The arXiv version is titled "Security aspects of practical quantum cryptography"; the
+  published title (checked on Crossref) matches PLAN.md. Used:
+  - the attack description;
+  - eq. 1, fibre transmittance;
+  - eq. 2, p_exp;
+  - eq. 5, the necessary condition p_exp^signal > p_multi, stated under their
+    assumption that "Eve has control on η_B";
+  - eq. 6, the combined criterion;
+  - the coherent-state expressions after eq. 6;
+  - the weak-pulse example (η_B = 0.11, d_B = 10⁻⁵, 5 dB + 0.38 dB/km → F > 0.041
+    at μ ≈ 4.5·10⁻³, about 24 km; with μ = 0.1 no distance is secure).
+- Hwang, "Quantum key distribution with high loss: toward global secure communication",
+  PRL 91, 057901 (2003), doi:10.1103/PhysRevLett.91.057901, arXiv:quant-ph/0211153.
+  Used: the decoy-state idea (check the decoys' yield; abort if it is abnormal). Hwang
+  uses a *strong* decoy (μ′ ≈ 1); we use Ma et al.'s vacuum + weak decoys (Phase 8).
+
+**Built**
+- `attacks/pns.py`:
+  - `PNSAttack(mu, channel)`, a callable Eve. She measures the photon number, keeps
+    one photon of every n ≥ 2 pulse, and forwards n − 1 photons over a lossless line.
+    Forwarding fractions for multi-photon pulses, then single photons, are chosen so
+    that Bob's signal click probability equals the honest 1 − e^{−μT} exactly. She
+    reads her photon in the announced basis.
+  - Theory functions:
+    - `split_forward_capacity` C(μ, η) = 1 − e^{−μ} − (e^{−μη} − e^{−μ})/(1 − η);
+    - `critical_transmittance` T_c = 1 − ln(1 + μ)/μ (closed form of BLMS eq. 5);
+    - `critical_fibre_transmittance` and `critical_distance` (trusted / untrusted
+      detector);
+    - `blms_margin` (eq. 6);
+    - `pns_gain_qber`;
+    - `eve_known_fraction`;
+    - `naive_rate`.
+- Engine: `detect` takes an optional `bypass_fibre` mask, and `run_bb84` passes it
+  from Eve's record. Masked pulses meet only η_det. Without a mask nothing changes.
+- E11 (`experiments/e11_pns_critical_distance.py`, seed 20261211):
+  - critical distance vs μ: trusted detector, untrusted detector (BLMS), perfect
+    detector, and GLLP's key range;
+  - simulated attack at μ = 0.5, 8 distances, 4 × 5·10⁶ pulses, with and without Eve.
+- E12 (`experiments/e12_pns_vs_decoy.py`, seed 20261212):
+  - μ = 0.5, ν = 0.1 and vacuum (0.5/0.4/0.1), GYS channel, f = 1.22;
+  - naive vs Vacuum+Weak rate under attack, and the attacked/honest ratios of Q_μ,
+    Q_ν and Y1ᴸ;
+  - 8 distances × 5·10⁷ pulses.
+
+**Acceptance**
+- *No QBER increase while Eve knows all multi-photon bits.*
+  - E11: at every distance the attacked sifted QBER's 95 % interval contains the
+    honest model QBER (8/8), and the attacked gain is within 0.6 % of honest.
+  - Eve's recorded bit equals Alice's on every multi-photon pulse (test).
+  - I(A:E) per sifted bit matches the exact known fraction to 3·10⁻³ at all 8
+    distances: 0.27 at 5 km, 0.90 at 30 km, 0.9994 at 40 km.
+- *E11.* Critical distance for GYS (η_B = 4.5 %) at μ = 0.5 is **32.1 km** with a
+  trusted detector and **0 km** if Eve controls η_B; in the latter case every μ ≥ 0.1
+  is broken at zero distance.
+- *E12.* Bob's signal statistics are unchanged (Q_μ ratio 0.997–1.004 up to 80 km), so
+  the naive rate is the same with or without Eve. The weak-decoy gain drops to
+  0.22–0.26 of its honest value beyond the critical distance, Y1ᴸ = 0 from 40 km on,
+  and the decoy rate is ≤ 0 (abort) at every simulated distance from 30 km.
+
+**Findings**
+- **Reproduces BLMS's worked example:** F_min = 0.0406 (paper: 0.041) at
+  μ = 4.49·10⁻³ (paper: 4.5·10⁻³), which is 23.5 km against their "24 km", within
+  their "could differ slightly". At μ = 0.1 the margin is negative at 0 km.
+- **A trusted detector efficiency barely matters to Eve at small μ.** Her click
+  probability and Bob's both scale with η_B, so F_c → μ/2, the same as for a perfect
+  detector (panel (a)). Giving Eve control of η_B costs Alice and Bob
+  10·log₁₀(1/η_B) = 13.5 dB, about 64 km at GYS.
+- **Consistency check:** GLLP's key range (no decoys, f = 1.22) lies below the
+  untrusted PNS critical distance at every μ (test), as it must: GLLP assumes Eve can
+  attack every multi-photon pulse.
+- **Short distances (≲ 12 km):** Eve must also forward single photons over her
+  lossless line. The decoy statistics then look *better* than honest, so the decoy
+  rate is positive, and above the honest rate. This is correct: those bits are
+  unknown to Eve, and a test checks that the decoy rate never exceeds the fraction of
+  bits she does not know. Below about 1 km she cannot match Bob's count rate at all
+  (`matched = False`).
+
+**Trials and errors**
+1. **arXiv title ≠ PLAN.md title** for BLMS. I checked Crossref: the PRL title is
+   "Limitations on practical quantum cryptography", so PLAN.md is right.
+2. **Which "condition" PLAN.md means.** BLMS eq. 5 assumes Eve controls η_B (they call
+   it "reasonable … but somewhat conservative"). The simulator can only do the
+   physical attack with Bob's η_B in place, so both conditions are implemented and
+   plotted, and the simulation is checked against the trusted one.
+3. **f mismatch:** E11's first GLLP range used f = 1 and peaked at 44 km against E8's
+   40.2 km. Switched to f = 1.22 to match E8. The test keeps f = 1, which is the
+   stronger check.
+4. **Figure fixes:**
+   - the E12 caption was a single line so long it stretched the figure, then
+     overlapped the axis labels;
+   - the label "Eve knows ≥ 99 %" was wrong far out, where dark counts dominate (the
+     minimum is 86.6 % at 160 km). It now says she knows every bit that is not a dark
+     count, which is exact;
+   - the pulse count printed as "2e+06".
+5. **Mutation check:** dropping `bypass_fibre` from Eve's record (so the fibre loss
+   applies twice) fails 2 tests; source restored byte-identical.
+
+**Result:** 958 tests (29 new); `tasks.py check` passes (4 min 34 s); `qkd/` 100 %
+branch coverage.
+
+---
+
 ## Cumulative deviations from PLAN.md
 
 1. Repository folder is `QuantumCryptoSim` (plan: `quantum-crypto-attacks`).
@@ -996,6 +1103,17 @@ branch coverage. The E9 re-run after the fix reproduced the first run exactly (s
     option is added as a stronger measurement on copy + ancilla.
 31. E10 also draws I(A:B) = 1 − h(Q) next to the Fuchs curve (not requested), to show where
     I(A:E) overtakes I(A:B).
+32. Two PNS critical distances are given: BLMS eq. 5 (Eve controls Bob's η_B) and a
+    trusted-detector version. The simulation implements the trusted one, because
+    forwarded photons physically meet Bob's η_B.
+33. Eve's PNS strategy forwards some single-photon pulses when the multi-photon pulses
+    cannot supply Bob's count rate, so the attack is matched (undetectable by the
+    signal gain) from about 1 km on. PLAN.md mentions only blocking "some or all"
+    single photons.
+34. The engine gained an opt-in `bypass_fibre` mask, Eve's lossless line. No existing
+    behaviour changes.
+35. The decoy defence uses Ma et al.'s vacuum + weak decoys rather than Hwang's strong
+    decoy; "abort" means the Vacuum+Weak rate from observed counts is ≤ 0.
 
 ## Open items for later phases
 

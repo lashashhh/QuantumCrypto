@@ -46,5 +46,7 @@ Each script takes `--quick` (under a minute), `--seed S`, `--plot-only` and `--o
 | E8 | `experiments/e08_keyrate_distance.py` (about 25 min) | `figures/e08_keyrate_distance.{pdf,png}` |
 | E9 | `experiments/e09_intercept_resend.py` | `figures/e09_intercept_resend.{pdf,png}` |
 | E10 | `experiments/e10_attack_comparison.py` | `figures/e10_attack_comparison.{pdf,png}` |
+| E11 | `experiments/e11_pns_critical_distance.py` | `figures/e11_pns_critical_distance.{pdf,png}` |
+| E12 | `experiments/e12_pns_vs_decoy.py` | `figures/e12_pns_vs_decoy.{pdf,png}` |
 
 The full experiments → figures table will be completed in Phase 12.

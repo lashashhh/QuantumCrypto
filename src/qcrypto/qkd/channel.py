@@ -114,6 +114,7 @@ def detect(
     bob_bases: ArrayLike,
     channel: Channel,
     rng: np.random.Generator,
+    bypass_fibre: ArrayLike | None = None,
 ) -> Detection:
     """Sample both detectors' clicks for every pulse (model in the module docstring).
 
@@ -129,6 +130,11 @@ def detect(
         Channel and detector parameters.
     rng
         Seeded generator.
+    bypass_fibre
+        Optional boolean mask of pulses that skip the fibre and meet only Bob's
+        detector efficiency (transmittance ``η_det``). Used by the photon-number-
+        splitting attack, in which Eve replaces the lossy fibre by a lossless line
+        (Brassard, Lütkenhaus, Mor & Sanders 2000).
 
     Returns
     -------
@@ -141,7 +147,10 @@ def detect(
     """
     photons = np.asarray(photons, dtype=np.int64)
     n = photons.size
-    arrived = rng.binomial(photons, channel.transmittance)
+    eta = channel.transmittance
+    if bypass_fibre is not None:
+        eta = np.where(np.asarray(bypass_fibre, dtype=bool), channel.eta_det, eta)
+    arrived = rng.binomial(photons, eta)
     k0 = rng.binomial(arrived, prob_zero(theta, bob_bases, channel.e_det))
     k1 = arrived - k0
     p_d = channel.dark_count_per_detector
