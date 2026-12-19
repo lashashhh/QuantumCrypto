@@ -7,8 +7,7 @@ Updated at the end of every phase. Dates are 2026-12-18 unless stated.
 **Status:** Phases 0–11 complete (Phase 11: the stretch goals), plus a citation
 clean-up pass. 1044 tests pass (about 5 min; `-m "not slow"` skips the 15 slow ones),
 `ruff` is clean, every `qkd/` module has 100 % branch coverage and the Phase 5 modules
-99–100 %. Phases 0–10 are committed and pushed (`d676eef`); Phase 11 is not committed
-yet.
+99–100 %. Phases 0–10 are committed and pushed (`d676eef`), Phase 11 as `4454322`.
 
 ---
 
