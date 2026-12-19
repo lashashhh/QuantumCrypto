@@ -36,7 +36,7 @@ Each script takes `--quick` (under a minute), `--seed S`, `--plot-only` and `--o
 
 | ID | script | figure |
 |----|--------|--------|
-| E1 | `experiments/e01_factoring_times.py` | `figures/e01_factoring_times.{pdf,png}` |
+| E1 | `experiments/e01_factoring_times.py` (incl. quadratic sieve) | `figures/e01_factoring_times.{pdf,png}` |
 | E2 | `experiments/e02_extrapolation.py` (reads E1) | `figures/e02_extrapolation.{pdf,png}` |
 | E3 | `experiments/e03_qpe_histograms.py` | `figures/e03_qpe_histograms.{pdf,png}` |
 | E4 | `experiments/e04_order_finding_success.py` | `figures/e04_order_finding_success.{pdf,png}` |
@@ -48,5 +48,7 @@ Each script takes `--quick` (under a minute), `--seed S`, `--plot-only` and `--o
 | E10 | `experiments/e10_attack_comparison.py` | `figures/e10_attack_comparison.{pdf,png}` |
 | E11 | `experiments/e11_pns_critical_distance.py` | `figures/e11_pns_critical_distance.{pdf,png}` |
 | E12 | `experiments/e12_pns_vs_decoy.py` | `figures/e12_pns_vs_decoy.{pdf,png}` |
+| E13 | `experiments/e13_finite_key.py` | `figures/e13_finite_key.{pdf,png}` |
+| E14 | `experiments/e14_chsh.py` | `figures/e14_chsh.{pdf,png}` |
 
 The full experiments → figures table will be completed in Phase 12.

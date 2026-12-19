@@ -4,10 +4,11 @@ A running log of what has been built, what went wrong along the way and how it
 was fixed, the deviations from `PLAN.md`, and the status of every reference.
 Updated at the end of every phase. Dates are 2026-12-18 unless stated.
 
-**Status:** Phases 0–10 complete, plus a citation clean-up pass. 958 tests pass
-(about 5 min; `-m "not slow"` skips the 15 slow ones), `ruff` is clean, every `qkd/`
-module has 100 % branch coverage and the Phase 5 modules 99–100 %. Nothing has been
-committed to git yet.
+**Status:** Phases 0–11 complete (Phase 11: the stretch goals), plus a citation
+clean-up pass. 1044 tests pass (about 5 min; `-m "not slow"` skips the 15 slow ones),
+`ruff` is clean, every `qkd/` module has 100 % branch coverage and the Phase 5 modules
+99–100 %. Phases 0–10 are committed and pushed (`d676eef`); Phase 11 is not committed
+yet.
 
 ---
 
@@ -1044,6 +1045,188 @@ branch coverage.
 
 ---
 
+## Phase 11 — Stretch goals: quadratic sieve, finite-key analysis, BBM92/CHSH
+
+Dates: 2026-12-19.
+
+### What was built
+
+**Quadratic sieve** (`classical/attacks/quadratic_sieve.py`, 38 tests, 100 % branch
+coverage). This is the textbook single-polynomial QS:
+
+- factor base of −1, 2 and the odd primes `p ≤ B` with `(N/p) = 1`;
+- log-sieving with NumPy on blocks alternating above and below √N;
+- trial division of the candidates;
+- Gaussian elimination over GF(2) with Python-int bit masks;
+- the square-root step and the gcd.
+
+The default bound is `B = ⌈2·L^{1/2}⌉` with a floor of 200. There are no multiple
+polynomials and no large primes.
+
+`numtheory.py` gained `legendre` (Euler's criterion) and `sqrt_mod_prime`
+(Tonelli–Shanks), at 100 % coverage. They are tested against brute force over every
+residue for 11 primes (several with `p ≡ 1 mod 8`) and against `2^61 − 1`.
+
+The QS tests cover:
+
+- random semiprimes from 24 to 80 bits and an unbalanced 92-bit `(2^31−1)(2^61−1)`;
+- every dependency gives `X² ≡ Y² (mod N)`;
+- the sieve finds every smooth value except those whose prime-power excess exceeds the
+  slack, which is checked explicitly;
+- a restart when all gcds are trivial (forced with a monkeypatch);
+- block clipping at x = 1 and the trivial inputs.
+
+**Finite-key BB84** (`qkd/finite_key.py`, 16 tests, 100 %). This implements TLGR
+eq. 2 (key length), `p_x = 1/(1 + √(k/n))`, `M = (√n + √k)²` and eq. 3,
+`r = (1 − ε_rob)ℓ/M`. Robustness is either the exact binomial tail or Hoeffding's
+bound. Two optimisers are provided: one for fixed `ε_sec, ε_cor`, and one at a fixed
+security rate `ε/ℓ` (TLGR's Table II setting, solved as a fixed point in `ε`).
+`single_photon_finite_rate` covers a lossy channel.
+
+**BBM92 with a CHSH test** (`qkd/e91.py`, 18 tests, 100 %). The simulation uses
+NumPy density matrices:
+
+- states: `|Φ⁺⟩`, Werner noise, and Eve's intercept-resend source (a separable
+  product-state mixture);
+- correlators `E(a, b)`, the CHSH value `S` and the key-basis QBER;
+- outcome sampling with Born's rule and a standard error for `Ŝ`;
+- rates: BBM92 `1 − (1+f)h(Q)` and the device-independent rate of Acín et al.
+
+A Qiskit cross-check builds a Bell circuit plus an `RY` on one qubit (non-symmetric).
+Its density matrix and all correlators (via `SparsePauliOp`) match the NumPy model.
+
+**Experiments**
+
+- **E1** now includes the QS, from 24 to 112 bits (step 8). The operation is one sieve
+  position; the reference curve is the `L_N[1/2, 1]` scale.
+- **E2** fits the QS with the shape `t = A·L_N[1/2, 1]` (only `A` free) and extrapolates
+  it.
+- **E13** (`e13_finite_key.py`) and **E14** (`e14_chsh.py`) are new, with smoke tests
+  in `tests/experiments/test_e13_e14.py`. E1/E2 gained 2 tests.
+
+### Results
+
+**E1/E2 (full run, seed 20261201).** The QS has a fixed cost of about 10 ms (24–48 bits)
+and then grows sub-exponentially: 0.11 s at 72 bits, 0.28 s at 80 bits and 10.9 s at
+112 bits (medians of 15). It overtakes Brent's rho between 72 and 80 bits: 0.11 s vs 0.086 s
+at 72 bits, then 0.28 s vs 0.44 s at 80 bits. The `L_N[1/2, 1]`-shaped fit over
+72–112 bits has a log10 residual standard deviation of 0.11. It extrapolates to about
+10^5.3 years at 512 bits, 10^15.1 at 1024 and 10^29.6 at 2048 (pure Python, one core).
+For comparison, Pollard rho reaches 10^140 and the anchored GNFS 10^14.8 years at
+2048 bits. Over its range, the local exponential slope of the QS is 0.165 bit⁻¹, against
+0.25 for rho. **These are extrapolations, not measurements.**
+
+**TLGR Table II.** TLGR bound the robustness only by an unspecified quantity that
+"decays exponentially in `Q_tol − Q`". I therefore optimised twice:
+
+- with the exact binomial robustness (the true abort probability);
+- with Hoeffding's bound (a valid but loose upper bound).
+
+For all six rows of Table II the published rate lies between the two. For example, at
+`n = 10⁴, Q = 1 %` the rates are 14.3 % (binomial) ≥ 11.7 % (TLGR) ≥ 9.2 %
+(Hoeffding); at `n = 10⁶` they are 48.7 % ≥ 47.8 % ≥ 42.4 %. The Hoeffding variant
+reproduces TLGR's `Q_tol` to within 0.07 percentage points in every row: 2.45 vs
+2.48 %, 3.72 vs 3.78 %, 2.13 vs 2.14 %, 3.51 vs 3.58 %, 1.77 vs 1.73 %, 3.20 vs 3.21 %.
+The tests assert both the bracket and the `Q_tol` agreement.
+
+**E13 (seed 20261213).**
+
+- At `n = 10¹⁰` the rate per detected signal reaches 94–95 % of the asymptote
+  `1 − 2.1h(Q)` for Q = 1, 2.5 and 5 %.
+- On the GYS channel (single photons, `ε_sec = ε_cor = 10⁻¹⁰`, f = 1.22), the key per
+  pulse is 52 %, 81 % and 93 % of the efficient-BB84 asymptote for `n = 10⁶, 10⁸,
+  10¹⁰`, almost independent of distance up to the cutoff near 170 km.
+- At `n = 10⁶` the finite key falls below the asymptotic *symmetric* BB84 rate
+  (`q = 1/2`): the finite-size penalty outweighs the factor 2 from asymmetric bases.
+- Simulated protocol (BB84 engine, `n = 10⁴`, TLGR's `p_x`, 400 runs per distance):
+  - abort frequency 18/400 at 0 km (95 % CI 2.7–7.0 %, `ε_rob = 5.2 %`) and 13/400 at
+    25 km (1.7–5.5 %, `ε_rob = 4.5 %`);
+  - mean `δ` 0.0331 vs `e1` 0.0330; standard deviation 0.00213 and 0.00209 vs
+    `√(e1(1−e1)/k)` = 0.00224 and 0.00223;
+  - no run short of `n` key or `k` test bits.
+
+**E14 (seed 20261214, 10⁶ pairs per point).**
+
+- All 27 simulated `Ŝ` lie within 1.5 σ of theory.
+- `|Φ⁺⟩` gives `Ŝ = 2.826` (2√2 = 2.828); full intercept-resend gives `Ŝ = 1.408`
+  (√2) with `Q = 24.9 %`.
+- Werner noise and partial intercept-resend fall on the same line `S = 2√2(1 − 2Q)`,
+  so S alone cannot tell them apart. What separates them is the DI rate, which drops
+  to zero at Q = 7.15 % (Acín: 7.1 %), against 11.0 % for BBM92. The violation
+  disappears at 14.6 %.
+- With 4,000 pairs per run (500 runs), honest sources at Q = 2 % and 10 % give
+  `Ŝ = 2.71 ± 0.07` and `2.26 ± 0.07`; the 10 % source's lowest run is 2.03.
+  Intercept-resend gives about 1.41 ± 0.1. The distributions do not overlap.
+
+### Sources (verified this phase)
+
+| reference | verified | how |
+|---|---|---|
+| Tomamichel, Lim, Gisin & Renner, Nat. Commun. 3, 634 (2012), doi:10.1038/ncomms1631, arXiv:1103.4130 | Table I protocol, eq. 2 (key length, `μ`), eq. 3 (rate), `ξ = 1.1`, `ε/ℓ = 10⁻¹⁴`, Table II (all six rows), robustness description, asymptote `1 − 2h(Q)` | arXiv PDF, read as text |
+| Acín, Brunner, Gisin, Massar, Pironio & Scarani, PRL 98, 230501 (2007), doi:10.1103/PhysRevLett.98.230501, arXiv:quant-ph/0702152 | eqs. 2–3; DI rate zero at 7.1 % vs about 11 % (Fig. 1) | arXiv PDF |
+| Clauser, Horne, Shimony & Holt, PRL 23, 880–884 (1969) | metadata | Crossref |
+| Ekert, PRL 67, 661–663 (1991) | metadata | Crossref |
+| Bennett, Brassard & Mermin, "Quantum cryptography without Bell's theorem", PRL 68, 557–559 (1992) | metadata | Crossref |
+| Cirel'son, Lett. Math. Phys. 4, 93–100 (1980), doi:10.1007/BF00417500 | metadata | Crossref |
+| Pomerance, "The quadratic sieve factoring algorithm", in Beth, Cot & Ingemarsson (eds.), *Advances in Cryptology*, LNCS, Springer (1985), 169–182, doi:10.1007/3-540-39757-4_17 | title, pages, editors, year, DOI (no volume number in Crossref, so none is quoted) | Crossref |
+
+**Not verified:**
+
+- Pomerance, "A tale of two sieves": the AMS URLs returned HTML, and a Dartmouth PDF
+  turned out to be a different paper, so it is not cited.
+- The QS algorithm details and the Tonelli–Shanks steps are cited to Crandall &
+  Pomerance at topic level, without pinpoints (as before).
+- Shanks's 1973 paper was considered as a citation and dropped, because I could not
+  check it.
+
+### Trials and errors
+
+1. **QS failed at 24 bits.** With `B = 60` the factor base had 8 primes, and smooth
+   values thinned out faster than relations accumulated: no factor after 10⁸ sieve
+   positions. Raising the floor of `B` to 200 fixed it.
+2. **A test assumed the log sieve finds every smooth value.** It does not: prime powers
+   are not sieved, and one value out of 60 lost 16.5 nats against a slack of 14.3.
+   The test now checks that every missed value has a prime-power excess above the
+   slack.
+3. **Two test constants were my own slips:** √N of a 34-bit number is 1.04·10⁵, not
+   below 5·10⁴; and `μ(10⁴, 3000, 10⁻¹⁰) = 0.1029`, not 0.1015. Both now come from the
+   formula.
+4. **Finite-key exploration:** `scipy.stats.binom` with a non-integer `k` returns NaN,
+   which silently made every rate 0. `k` is now rounded.
+5. **Expected CHSH standard error was wrong in a test.** It was 0.008 by guess; the
+   derivation gives √(4(1 − 0.88²/2)/50 000) = 0.0070. The test now uses the derived
+   value.
+6. **DI-rate bug.** Acín's χ takes arguments in [1/2, 1], but `_h` clipped to [0, 1/2],
+   giving χ = 1 at `S = 2√2`; the root finder then failed. It now uses the symmetric
+   binary entropy.
+7. **E13 simulation was too short.** Sending exactly the expected number of pulses left
+   fewer than `n` or `k` sifted bits in 297 of 400 runs, so `δ` was sometimes estimated
+   on fewer than `k` bits. A 4 % margin, which I first described as "more than 15 σ",
+   still left one short run per distance. The sifted counts have σ ≈ √n ≈ 100, so
+   4 % is only 3–4 σ; my estimate was wrong. With a 10 % margin (about 8 σ) no run is
+   short.
+8. **E2's QS fit included the overhead regime** (24–64 bits, roughly flat at 10 ms),
+   which bent the local slope to 0.127. A per-method threshold of 50 ms now fits
+   72–112 bits only.
+9. **Figure fixes:**
+   - the E1 operation-panel label collided with its title;
+   - the E13(c) histogram had float-bin artefacts and now bins integer error counts;
+   - the E13(b) curves now use a log floor of 10⁻⁷;
+   - the E14 threshold label sat on the x-ticks;
+   - the E14(b) title was too long.
+10. **Citation:** I had written "LNCS 209" for Pomerance (1985) from memory. Crossref
+    does not list the volume number, so it was removed.
+11. **E1 rerun and E5.** Adding a fifth method changes the number of spawned RNG
+    streams. `SeedSequence.spawn` keeps the first children identical, and the 825 old
+    operation counts were checked equal to the committed CSV, so E5 (which reads them)
+    is unaffected. Timings changed (new wall-clock run).
+
+**Result:** 1044 tests (86 new); `tasks.py check` passes (ruff clean, 5 min 6 s); the
+new modules `quadratic_sieve.py`, `numtheory.py`, `finite_key.py` and `e91.py` have
+100 % branch coverage.
+
+---
+
 ## Cumulative deviations from PLAN.md
 
 1. Repository folder is `QuantumCryptoSim` (plan: `quantum-crypto-attacks`).
@@ -1114,6 +1297,20 @@ branch coverage.
     behaviour changes.
 35. The decoy defence uses Ma et al.'s vacuum + weak decoys rather than Hwang's strong
     decoy; "abort" means the Vacuum+Weak rate from observed counts is ≤ 0.
+36. The quadratic sieve is the single-polynomial textbook version (no MPQS, no large
+    primes). Its E1 operation is one sieve position, counted per block, and E1 runs it
+    from 24 to 112 bits (the other methods start at 16).
+37. E2 fits the QS with the `L_N[1/2, 1]` shape, with the `o(1)` dropped, and a 50 ms
+    threshold instead of 1 ms, to skip its fixed-cost regime.
+38. Finite-key robustness: TLGR do not specify their `ε_rob` bound. This project uses
+    the exact binomial tail (and Hoeffding as a check), so Table II is reproduced as a
+    bracket rather than digit for digit.
+39. E13 uses a single-photon source over the GYS channel with TLGR eq. 2, not a
+    finite-key decoy-state analysis (which needs a different bound).
+40. BBM92/CHSH uses NumPy density matrices with Born-rule sampling; Qiskit is used only
+    as a cross-check in the tests. CHSH settings are Alice {Z, X}, Bob {Z, X, ±π/4}, and
+    the DI rate is Acín et al.'s collective-attack bound evaluated on the measured
+    (Q, S).
 
 ## Open items for later phases
 

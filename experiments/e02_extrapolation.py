@@ -4,13 +4,18 @@ Input: the raw timings of E1 (``results/e01_factoring_times.csv``). Run E1 first
 
 For each method, the median time per bit size ``b`` is fitted in two ways,
 using only sizes whose median is at least ``MIN_FIT_SECONDS`` (below that,
-interpreter overhead dominates and the asymptotic model does not apply yet):
+interpreter overhead dominates and the asymptotic model does not apply yet; 50 ms for the
+quadratic sieve, whose fixed set-up cost is about 10 ms):
 
 1. **Free exponential** ``t = c · 2^{r b}``. The fitted rate ``r`` tests the theory:
    ``r = 1/2`` for trial division and Fermat (``√N``), ``r = 1/4`` for Pollard
-   rho (``N^{1/4}``).
-2. **Theory shape** ``t = A · 2^{r_theory · b}`` with only ``A`` fitted. This
-   is the curve used for extrapolation, because a free rate fitted over a short
+   rho (``N^{1/4}``). For the quadratic sieve, whose cost is sub-exponential, ``r``
+   is only the local slope over the measured range.
+2. **Theory shape** with only the constant ``A`` fitted: ``t = A · 2^{r_theory · b}``
+   for the exponential methods and ``t = A · L_N[1/2, 1]``,
+   ``L_N[1/2, 1] = exp(√(ln N · ln ln N))``, for the quadratic sieve (Pomerance 1985;
+   the ``o(1)`` in the exponent is dropped, so this shape is itself an approximation).
+   This is the curve used for extrapolation, because a free rate fitted over a short
    range can drift.
 
 Both are extrapolated to 512, 1024 and 2048 bits. **These are extrapolations,
@@ -64,6 +69,9 @@ SOURCE = "e01_factoring_times"
 DEFAULT_SEED = 20261202  # unused (no randomness); kept for a uniform CLI
 
 MIN_FIT_SECONDS = 1e-3
+# The QS has a fixed cost of ~10 ms (factor base, first sieve block) that dominates below
+# about 60 bits, so it is fitted only where its time is well above that floor.
+MIN_FIT_SECONDS_BY_METHOD = {"quadratic_sieve": 0.05}
 TARGET_BITS = (512, 1024, 2048)
 THEORY_RATE = {  # exponent r in t ∝ 2^{r·b}
     "trial_division": 0.5,
@@ -71,6 +79,7 @@ THEORY_RATE = {  # exponent r in t ∝ 2^{r·b}
     "pollard_rho_floyd": 0.25,
     "pollard_rho_brent": 0.25,
 }
+L_MODELS = {"quadratic_sieve": (0.5, 1.0)}  # (α, c) in t ∝ L_N[α, c]
 
 SECONDS_PER_YEAR = 365.25 * 86400
 # ≈ 13.8 Gyr (Planck Collaboration 2018, arXiv:1807.06209); the exact value depends on the
@@ -103,19 +112,33 @@ def median_times(rows: Sequence[dict[str, str]]) -> dict[str, dict[int, float]]:
 
 
 def shaped_log10_seconds(fit: dict[str, object], bits: np.ndarray) -> np.ndarray:
-    """``log10 t = log10 A + r · b · log10 2`` for the theory-shaped fit (no float overflow).
+    """``log10 t`` of the theory-shaped fit, computed in logs (no float overflow).
 
-    Needed because e.g. ``2^{0.5 · 2048} = 2^{1024}`` exceeds the largest float64.
+    Exponential methods: ``log10 A + r · b · log10 2``; L-notation methods:
+    ``log10 A + log10 L_N[α, c]``. Logs are needed because e.g.
+    ``2^{0.5 · 2048} = 2^{1024}`` exceeds the largest float64.
     """
+    if "l_alpha" in fit:
+        return float(fit["theory_log10_scale"]) + log10_l_notation(
+            np.asarray(bits, dtype=np.float64), float(fit["l_alpha"]), float(fit["l_c"])
+        )
     return (
         float(fit["theory_log10_scale"])
         + float(fit["theory_rate"]) * np.asarray(bits, dtype=np.float64) * LOG10_2
     )
 
 
-def fit_method(times: dict[int, float], theory_rate: float) -> dict[str, object]:
-    """Fit one method's medians; return fit parameters and extrapolated log10 times."""
-    above = [b for b, t in sorted(times.items()) if t >= MIN_FIT_SECONDS]
+def fit_method(
+    times: dict[int, float],
+    theory_rate: float | None,
+    l_model: tuple[float, float] | None = None,
+    min_seconds: float = MIN_FIT_SECONDS,
+) -> dict[str, object]:
+    """Fit one method's medians; return fit parameters and extrapolated log10 times.
+
+    The theory shape is ``2^{theory_rate · b}``, or ``L_N[α, c]`` when ``l_model = (α, c)``.
+    """
+    above = [b for b, t in sorted(times.items()) if t >= min_seconds]
     # Too few slow-enough sizes (e.g. a --quick run): fall back to the 3 largest, and say so.
     below_threshold = len(above) < 3
     chosen = sorted(times)[-3:] if below_threshold else above
@@ -124,8 +147,16 @@ def fit_method(times: dict[int, float], theory_rate: float) -> dict[str, object]
     bits = np.array(chosen, dtype=float)
     secs = np.array([times[b] for b in chosen])
     free = fit_exponential(bits, secs, base=2.0)
-    shaped = fit_scaled_model(bits, secs, lambda b: 2.0 ** (theory_rate * b))
+    if l_model is None:
+        assert theory_rate is not None
+        shaped = fit_scaled_model(bits, secs, lambda b: 2.0 ** (theory_rate * b))
+        model: dict[str, object] = {"theory_model": f"2^({theory_rate} b)"}
+    else:
+        alpha, c = l_model
+        shaped = fit_scaled_model(bits, secs, lambda b: 10.0 ** log10_l_notation(b, alpha, c))
+        model = {"theory_model": f"L_N[{alpha}, {c}]", "l_alpha": alpha, "l_c": c}
     fit: dict[str, object] = {
+        **model,
         "fit_bits": bits.tolist(),
         "fit_below_time_threshold": below_threshold,
         "free_rate": free.rate,
@@ -148,6 +179,11 @@ def analyse(rows: Sequence[dict[str, str]]) -> dict[str, object]:
     """Fits for every method plus the anchored GNFS reference values."""
     med = median_times(rows)
     fits = {m: fit_method(med[m], THEORY_RATE[m]) for m in THEORY_RATE if m in med}
+    fits |= {
+        m: fit_method(med[m], None, L_MODELS[m], MIN_FIT_SECONDS_BY_METHOD.get(m, MIN_FIT_SECONDS))
+        for m in L_MODELS
+        if m in med
+    }
     gnfs = gnfs_log10_seconds(np.array(TARGET_BITS, dtype=float))
     return {
         "medians": med,
@@ -193,6 +229,7 @@ def plot(analysis: dict[str, object], paths: ExperimentPaths) -> None:
     for group, text in (
         (("trial_division", "fermat"), "Trial division, Fermat  ~√N"),
         (("pollard_rho_floyd", "pollard_rho_brent"), "Pollard rho  ~N^(1/4)"),
+        (("quadratic_sieve",), "Quadratic sieve  L[1/2, 1]"),
     ):
         ys = [ends[m] for m in group if m in ends]
         if ys:
@@ -257,6 +294,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.seed,
             {
                 "min_fit_seconds": MIN_FIT_SECONDS,
+                "min_fit_seconds_by_method": MIN_FIT_SECONDS_BY_METHOD,
                 "target_bits": TARGET_BITS,
                 "source_experiment": SOURCE,
                 "source_seed": source_meta["seed"],
@@ -269,7 +307,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         years = {int(b): y for b, y in fit["extrapolated_log10_years"].items()}  # str keys
         print(
             f"  {method:18s} rate {fit['free_rate']:.3f} +/- {fit['free_rate_stderr']:.3f} "
-            f"(theory {fit['theory_rate']}) -> 2048 bits ~ 10^{years[2048]:.0f} years"
+            f"(theory {fit['theory_model']}) -> 2048 bits ~ 10^{years[2048]:.0f} years"
         )
     print(f"E2: wrote {paths.results / NAME}.json and {paths.figures / NAME}.pdf/.png")
     return 0

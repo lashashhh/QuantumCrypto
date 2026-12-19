@@ -19,11 +19,19 @@ with the theoretical operation counts overlaid:
   the median over both primes is ``≈ 0.55·√(πp_min/2)``. That explains the
   ratio of about 0.5 seen for Floyd in the figure.
 
+* quadratic sieve: the operation is one sieve position (the sieve works on
+  blocks, so the count moves in block-sized steps), and the reference is the
+  *scale* ``L_N[1/2, 1] = exp(√(ln N · ln ln N))`` (Pomerance 1985) with the
+  ``o(1)`` dropped, so only the growth, not the level, is comparable. The QS
+  starts at 24 bits: below that a factor is smaller than the smoothness bound
+  and is found by trial division instead.
+
 Pollard's ``p − 1`` is not included: its cost is set by the bound ``B``, not
 by ``N``, and on random semiprimes it simply fails (see the tests).
 
 References: Pollard (1975); Brent (1980); Flajolet & Odlyzko (1990); full entries in
-``qcrypto.classical.attacks.pollard_rho``. Trial division and Fermat costs are derived in
+``qcrypto.classical.attacks.pollard_rho``. Pomerance (1985) in
+``qcrypto.classical.attacks.quadratic_sieve``. Trial division and Fermat costs are derived in
 their modules.
 
 Usage: ``python experiments/e01_factoring_times.py [--quick] [--seed S] [--plot-only]``.
@@ -47,7 +55,9 @@ from qcrypto.classical.attacks.pollard_rho import (
     pollard_rho_floyd,
     rho_expected_steps,
 )
+from qcrypto.classical.attacks.quadratic_sieve import quadratic_sieve
 from qcrypto.classical.attacks.trial_division import trial_division
+from qcrypto.classical.complexity import log10_l_notation
 from qcrypto.classical.primes import random_semiprime
 from qcrypto.common.experiment import (
     ExperimentPaths,
@@ -71,7 +81,7 @@ from qcrypto.common.stats import median_iqr
 
 NAME = "e01_factoring_times"
 DEFAULT_SEED = 20261201
-METHODS = ("trial_division", "fermat", "pollard_rho_floyd", "pollard_rho_brent")
+METHODS = ("trial_division", "fermat", "pollard_rho_floyd", "pollard_rho_brent", "quadratic_sieve")
 
 
 @dataclass(frozen=True)
@@ -88,6 +98,7 @@ FULL = E1Config(
         "fermat": list(range(16, 65, 4)),
         "pollard_rho_floyd": list(range(16, 73, 4)),
         "pollard_rho_brent": list(range(16, 85, 4)),
+        "quadratic_sieve": list(range(24, 113, 8)),
     },
     samples=15,
 )
@@ -97,6 +108,7 @@ QUICK = E1Config(
         "fermat": list(range(16, 45, 4)),
         "pollard_rho_floyd": list(range(16, 57, 4)),
         "pollard_rho_brent": list(range(16, 61, 4)),
+        "quadratic_sieve": list(range(24, 65, 8)),
     },
     samples=5,
 )
@@ -112,6 +124,8 @@ def _runner(method: str, rng: np.random.Generator) -> Callable[[int], FactorResu
         return lambda n: pollard_rho_floyd(n, rng)
     if method == "pollard_rho_brent":
         return lambda n: pollard_rho_brent(n, rng)
+    if method == "quadratic_sieve":
+        return quadratic_sieve  # deterministic
     raise ValueError(f"unknown method {method}")
 
 
@@ -126,6 +140,8 @@ def theory_operations(method: str, p: int, q: int) -> float:
         return 3 * rho_expected_steps(small)  # scale only: three f-evaluations per step
     if method == "pollard_rho_brent":
         return rho_expected_steps(small)  # scale only (see module docstring)
+    if method == "quadratic_sieve":
+        return float(10.0 ** log10_l_notation(np.array([(p * q).bit_length()]), 0.5, 1.0)[0])
     raise ValueError(f"unknown method {method}")
 
 
@@ -224,14 +240,15 @@ def plot(summary: dict[str, dict[int, dict[str, float]]], paths: ExperimentPaths
         ax.set_xlabel("Modulus size N (bits)")
     ax_t.set_ylabel("Wall-clock time per factorisation (s)")
     ax_t.set_title("Time to factor a balanced semiprime")
-    ax_o.set_ylabel("Operations (divisions / square tests / f-evaluations)")
-    ax_o.set_title("Operation count vs theory (dashed; rho: √p scale)")
+    ax_o.set_ylabel("Operations (method-specific unit, see caption)")
+    ax_o.set_title("Operation count vs theory (dashed)")
     ax_t.legend(loc="upper left")
     fig.text(
         0.0,
         -0.04,
         "Median of the samples per size; band = interquartile range. Single core, pure Python. "
-        "Legend applies to both panels.",
+        "Legend applies to both panels.\nOperations: divisions (trial), square tests (Fermat), "
+        "f-evaluations (rho; theory = √p scale), sieve positions (QS; theory = L[1/2, 1] scale).",
         color=TEXT_SECONDARY,
         fontsize=8.5,
     )

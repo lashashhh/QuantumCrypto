@@ -67,6 +67,34 @@ def test_e02_recovers_known_rates():
         assert fit["extrapolated_log10_years"][2048] == pytest.approx(expected - e02.LOG10_YEAR)
 
 
+def test_e02_recovers_l_notation_scale_for_the_quadratic_sieve():
+    # Synthetic t = A · L_N[1/2, 1]: the shaped fit must return A and extrapolate exactly.
+    def log10_l(bits):
+        ln_n = bits * math.log(2)
+        return math.sqrt(ln_n * math.log(ln_n)) / math.log(10)
+
+    rows = [
+        {"method": "quadratic_sieve", "bits": str(b), "seconds": str(1e-5 * 10 ** log10_l(b))}
+        for b in range(48, 113, 8)
+    ]
+    fit = e02.analyse(rows)["fits"]["quadratic_sieve"]
+    assert fit["theory_model"] == "L_N[0.5, 1.0]"
+    assert fit["theory_log10_scale"] == pytest.approx(-5.0)
+    assert fit["theory_log_residual_std"] == pytest.approx(0.0, abs=1e-9)
+    assert fit["extrapolated_log10_seconds"][1024] == pytest.approx(-5.0 + log10_l(1024))
+    # sub-exponential: the local exponential slope falls as the range moves up
+    assert 0 < fit["free_rate"] < 0.25
+
+
+def test_e01_quadratic_sieve_theory_is_l_scale():
+    n_bits = 64
+    ln_n = n_bits * math.log(2)
+    expected = math.exp(math.sqrt(ln_n * math.log(ln_n)))
+    p, q = 4294967291, 4294967279  # largest 32-bit primes; N has 64 bits
+    assert (p * q).bit_length() == n_bits
+    assert e01.theory_operations("quadratic_sieve", p, q) == pytest.approx(expected)
+
+
 def test_e02_fallback_when_runs_are_too_fast():
     times = {16: 1e-6, 20: 2e-6, 24: 4e-6, 28: 8e-6}
     fit = e02.fit_method(times, 0.25)

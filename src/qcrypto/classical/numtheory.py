@@ -14,6 +14,8 @@ R. Crandall & C. Pomerance, *Prime Numbers: A Computational Perspective*,
 method).
 G. H. Hardy & E. M. Wright, *An Introduction to the Theory of Numbers*, 6th ed.
 (2008), chapter on continued fractions.
+Square roots modulo a prime (the Tonelli–Shanks algorithm) and Euler's criterion
+follow Crandall & Pomerance (2005).
 """
 
 from __future__ import annotations
@@ -27,8 +29,10 @@ __all__ = [
     "egcd",
     "iroot",
     "is_kth_power",
+    "legendre",
     "modinv",
     "perfect_power",
+    "sqrt_mod_prime",
 ]
 
 
@@ -293,3 +297,60 @@ def convergents(cf: Sequence[int]) -> list[tuple[int, int]]:
         k_prev, k = k, a * k + k_prev
         result.append((h, k))
     return result
+
+
+def legendre(a: int, p: int) -> int:
+    """Return the Legendre symbol ``(a/p) ∈ {−1, 0, 1}`` for an odd prime ``p``.
+
+    Euler's criterion: ``(a/p) ≡ a^{(p−1)/2} (mod p)``.
+
+    References
+    ----------
+    Crandall & Pomerance (2005) (Euler's criterion).
+    """
+    if p < 3 or p % 2 == 0:
+        raise ValueError("p must be an odd prime")
+    r = pow(a % p, (p - 1) // 2, p)
+    return -1 if r == p - 1 else r
+
+
+def sqrt_mod_prime(a: int, p: int) -> int:
+    """Return ``r`` with ``r² ≡ a (mod p)`` for a prime ``p`` (the smaller of ``±r``).
+
+    Tonelli–Shanks: write ``p − 1 = 2^s·q`` with ``q`` odd and pick a non-residue
+    ``z``. Start from ``r = a^{(q+1)/2}``, ``t = a^q``, ``c = z^q``; while ``t ≠ 1``
+    find the least ``i`` with ``t^{2^i} = 1``, set ``b = c^{2^{m−i−1}}`` and update
+    ``r ← rb``, ``t ← tb²``, ``c ← b²``, ``m ← i``. The invariant ``r² = a·t`` gives
+    ``r² = a`` at the end. For ``p ≡ 3 (mod 4)`` this is ``r = a^{(p+1)/4}``.
+
+    Raises
+    ------
+    ValueError
+        If ``a`` is not a square modulo ``p``.
+
+    References
+    ----------
+    Crandall & Pomerance (2005) (Tonelli–Shanks square root).
+    """
+    a %= p
+    if p == 2 or a == 0:
+        return a
+    if legendre(a, p) != 1:
+        raise ValueError(f"{a} is not a quadratic residue modulo {p}")
+    q, s = p - 1, 0
+    while q % 2 == 0:
+        q //= 2
+        s += 1
+    z = 2
+    while legendre(z, p) != -1:
+        z += 1
+    m, c, t, r = s, pow(z, q, p), pow(a, q, p), pow(a, (q + 1) // 2, p)
+    while t != 1:
+        i, t2 = 0, t
+        while t2 != 1:
+            t2 = t2 * t2 % p
+            i += 1
+        b = pow(c, 1 << (m - i - 1), p)
+        r, c = r * b % p, b * b % p
+        t, m = t * c % p, i
+    return min(r, p - r)
