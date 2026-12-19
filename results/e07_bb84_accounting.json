@@ -1,0 +1,240 @@
+{
+  "metadata": {
+    "experiment": "e07_bb84_accounting",
+    "seed": 20261207,
+    "params": {
+      "quick": false,
+      "pulses": 1000000,
+      "qbers": [
+        0.01,
+        0.02,
+        0.03,
+        0.05,
+        0.07,
+        0.1
+      ],
+      "trials": [
+        [
+          10000,
+          1000
+        ],
+        [
+          100000,
+          300
+        ]
+      ]
+    },
+    "timestamp_utc": "2026-12-18T20:36:27+00:00",
+    "git_commit": "unknown",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.12.3",
+    "packages": {
+      "qcrypto": "0.1.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "qiskit": "2.6.3",
+      "qiskit-aer": "0.18.4"
+    }
+  },
+  "data": {
+    "accounting": {
+      "table": [
+        {
+          "stage": "Pulses sent",
+          "bits": 1000000,
+          "disclosed": 0,
+          "note": ""
+        },
+        {
+          "stage": "Detected",
+          "bits": 1000000,
+          "disclosed": 0,
+          "note": "0 double clicks (random bit)"
+        },
+        {
+          "stage": "Sifted",
+          "bits": 500237,
+          "disclosed": 0,
+          "note": "bases announced; fraction 0.500 of detections"
+        },
+        {
+          "stage": "After estimation",
+          "bits": 450213,
+          "disclosed": 50024,
+          "note": "QBER estimate 0.0296 (upper 0.0312)"
+        },
+        {
+          "stage": "After error correction (Cascade)",
+          "bits": 450213,
+          "disclosed": 101542,
+          "note": "13672 errors, 0 left; f = 1.149"
+        },
+        {
+          "stage": "After verification",
+          "bits": 450213,
+          "disclosed": 64,
+          "note": "hashes agree"
+        },
+        {
+          "stage": "Final key (privacy amplification)",
+          "bits": 258463,
+          "disclosed": 0,
+          "note": "Q_ph = 0.0312; keys match: True"
+        }
+      ],
+      "keys_match": true,
+      "final_bits": 258463,
+      "final_per_pulse": 0.258463,
+      "cascade_efficiency": 1.1493573307719955,
+      "postprocessing_seconds": 0.5884309000102803
+    },
+    "cascade": [
+      {
+        "n": 10000,
+        "qber": 0.01,
+        "trials": 1000,
+        "successes": 1000,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.996173241514445,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.1211707492104752,
+        "f_std": 0.011906202349042105,
+        "leak_mean": 906.522
+      },
+      {
+        "n": 10000,
+        "qber": 0.02,
+        "trials": 1000,
+        "successes": 1000,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.996173241514445,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.1375414391172067,
+        "f_std": 0.009356864875213314,
+        "leak_mean": 1604.93
+      },
+      {
+        "n": 10000,
+        "qber": 0.03,
+        "trials": 1000,
+        "successes": 1000,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.996173241514445,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.150325760578609,
+        "f_std": 0.007679418916367621,
+        "leak_mean": 2232.948
+      },
+      {
+        "n": 10000,
+        "qber": 0.05,
+        "trials": 1000,
+        "successes": 1000,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.996173241514445,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.1642939060253434,
+        "f_std": 0.005684089018675108,
+        "leak_mean": 3331.733
+      },
+      {
+        "n": 10000,
+        "qber": 0.07,
+        "trials": 1000,
+        "successes": 1000,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.996173241514445,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.1895926556119798,
+        "f_std": 0.005384583883848143,
+        "leak_mean": 4352.504
+      },
+      {
+        "n": 10000,
+        "qber": 0.1,
+        "trials": 1000,
+        "successes": 1000,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.996173241514445,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.1904594704814466,
+        "f_std": 0.00301144992380665,
+        "leak_mean": 5585.577
+      },
+      {
+        "n": 100000,
+        "qber": 0.01,
+        "trials": 300,
+        "successes": 300,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.9873570287754538,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.1203364601870625,
+        "f_std": 0.00362149187892604,
+        "leak_mean": 9041.756666666666
+      },
+      {
+        "n": 100000,
+        "qber": 0.02,
+        "trials": 300,
+        "successes": 300,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.9873570287754538,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.1369810250639818,
+        "f_std": 0.002760439859806001,
+        "leak_mean": 16080.073333333334
+      },
+      {
+        "n": 100000,
+        "qber": 0.03,
+        "trials": 300,
+        "successes": 300,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.9873570287754538,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.1507643374961385,
+        "f_std": 0.00235951000207549,
+        "leak_mean": 22357.383333333335
+      },
+      {
+        "n": 100000,
+        "qber": 0.05,
+        "trials": 300,
+        "successes": 300,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.9873570287754538,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.1642571145025,
+        "f_std": 0.0017550371551835122,
+        "leak_mean": 33340.34
+      },
+      {
+        "n": 100000,
+        "qber": 0.07,
+        "trials": 300,
+        "successes": 300,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.9873570287754538,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.1893373870082284,
+        "f_std": 0.0015426013603623237,
+        "leak_mean": 43493.30333333334
+      },
+      {
+        "n": 100000,
+        "qber": 0.1,
+        "trials": 300,
+        "successes": 300,
+        "success_rate": 1.0,
+        "success_ci95_low": 0.9873570287754538,
+        "success_ci95_high": 1.0,
+        "f_mean": 1.1905656131008282,
+        "f_std": 0.0009589325122232806,
+        "leak_mean": 55815.51
+      }
+    ],
+    "e_det": 0.03
+  }
+}

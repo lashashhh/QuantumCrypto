@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Experiment results (JSON/CSV, ~0.5 MB) are tracked: the report notebook loads them
+# instead of re-running long experiments. Regenerate with `make experiments`.

@@ -1,0 +1,8 @@
+stage,bits,disclosed,note
+Pulses sent,1000000,0,
+Detected,1000000,0,0 double clicks (random bit)
+Sifted,500237,0,bases announced; fraction 0.500 of detections
+After estimation,450213,50024,QBER estimate 0.0296 (upper 0.0312)
+After error correction (Cascade),450213,101542,"13672 errors, 0 left; f = 1.149"
+After verification,450213,64,hashes agree
+Final key (privacy amplification),258463,0,Q_ph = 0.0312; keys match: True

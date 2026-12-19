@@ -1,0 +1,1046 @@
+{
+  "metadata": {
+    "experiment": "e05_resources",
+    "seed": 20261205,
+    "params": {
+      "quick": false,
+      "sizes": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "composed_sizes": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048
+      ],
+      "sample_constants": 8,
+      "check_degrees": [
+        1,
+        2,
+        3
+      ]
+    },
+    "timestamp_utc": "2026-12-18T17:51:01+00:00",
+    "git_commit": "unknown",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.12.3",
+    "packages": {
+      "qcrypto": "0.1.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "qiskit": "2.6.3",
+      "qiskit-aer": "0.18.4"
+    }
+  },
+  "data": {
+    "rows": [
+      {
+        "n": 4,
+        "N": 15,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 18,
+        "qubits_semiclassical": 11,
+        "cx": 10884,
+        "single_qubit": 19621,
+        "rz_arbitrary": 9311,
+        "rz_t": 5301,
+        "depth": 17299,
+        "t_count": 559172.6300497131,
+        "count_seconds": 0.8219826999993529
+      },
+      {
+        "n": 4,
+        "N": 15,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 4,
+        "qubits_full": 18,
+        "qubits_semiclassical": 11,
+        "cx": 10872,
+        "single_qubit": 19603,
+        "rz_arbitrary": 9293,
+        "rz_t": 5301,
+        "depth": 17299,
+        "t_count": 558024.0567332876,
+        "count_seconds": 0.7802308000100311
+      },
+      {
+        "n": 5,
+        "N": 21,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 22,
+        "qubits_semiclassical": 13,
+        "cx": 23025,
+        "single_qubit": 40406,
+        "rz_arbitrary": 21948,
+        "rz_t": 9477,
+        "depth": 33169,
+        "t_count": 1396524.1886603052,
+        "count_seconds": 1.4797460999980103
+      },
+      {
+        "n": 5,
+        "N": 21,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 5,
+        "qubits_full": 22,
+        "qubits_semiclassical": 13,
+        "cx": 23005,
+        "single_qubit": 40376,
+        "rz_arbitrary": 21918,
+        "rz_t": 9477,
+        "depth": 33169,
+        "t_count": 1394498.5256613223,
+        "count_seconds": 1.4828817000088748
+      },
+      {
+        "n": 6,
+        "N": 55,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 26,
+        "qubits_semiclassical": 15,
+        "cx": 44214,
+        "single_qubit": 75415,
+        "rz_arbitrary": 45429,
+        "rz_t": 15369,
+        "depth": 59903,
+        "t_count": 3029380.8253063173,
+        "count_seconds": 2.951612999982899
+      },
+      {
+        "n": 6,
+        "N": 55,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 5,
+        "qubits_full": 26,
+        "qubits_semiclassical": 15,
+        "cx": 42924,
+        "single_qubit": 73480,
+        "rz_arbitrary": 43494,
+        "rz_t": 15369,
+        "depth": 59243,
+        "t_count": 2892808.294891076,
+        "count_seconds": 2.8349287000019103
+      },
+      {
+        "n": 7,
+        "N": 119,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 30,
+        "qubits_semiclassical": 17,
+        "cx": 75621,
+        "single_qubit": 127093,
+        "rz_arbitrary": 81623,
+        "rz_t": 23265,
+        "depth": 95275,
+        "t_count": 5645590.523716764,
+        "count_seconds": 4.593826600001194
+      },
+      {
+        "n": 7,
+        "N": 119,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 5,
+        "qubits_full": 30,
+        "qubits_semiclassical": 17,
+        "cx": 70509,
+        "single_qubit": 119425,
+        "rz_arbitrary": 73955,
+        "rz_t": 23265,
+        "depth": 93527,
+        "t_count": 5085828.550226411,
+        "count_seconds": 4.31755430001067
+      },
+      {
+        "n": 8,
+        "N": 253,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 34,
+        "qubits_semiclassical": 19,
+        "cx": 119898,
+        "single_qubit": 199742,
+        "rz_arbitrary": 134256,
+        "rz_t": 33453,
+        "depth": 139673,
+        "t_count": 9570388.333166625,
+        "count_seconds": 6.325581699988106
+      },
+      {
+        "n": 8,
+        "N": 253,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 5,
+        "qubits_full": 34,
+        "qubits_semiclassical": 19,
+        "cx": 106732,
+        "single_qubit": 179993,
+        "rz_arbitrary": 114507,
+        "rz_t": 33453,
+        "depth": 136353,
+        "t_count": 8088653.727431795,
+        "count_seconds": 5.8117700000002515
+      },
+      {
+        "n": 9,
+        "N": 493,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 38,
+        "qubits_semiclassical": 21,
+        "cx": 182475,
+        "single_qubit": 301033,
+        "rz_arbitrary": 210423,
+        "rz_t": 46221,
+        "depth": 199551,
+        "t_count": 15402968.808975948,
+        "count_seconds": 8.99127149998094
+      },
+      {
+        "n": 9,
+        "N": 493,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 6,
+        "qubits_full": 38,
+        "qubits_semiclassical": 21,
+        "cx": 165927,
+        "single_qubit": 276211,
+        "rz_arbitrary": 185601,
+        "rz_t": 46221,
+        "depth": 195397,
+        "t_count": 13490619.83619707,
+        "count_seconds": 8.502258299995447
+      },
+      {
+        "n": 10,
+        "N": 1007,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 42,
+        "qubits_semiclassical": 23,
+        "cx": 262614,
+        "single_qubit": 431569,
+        "rz_arbitrary": 310151,
+        "rz_t": 61857,
+        "depth": 265101,
+        "t_count": 23217545.28961829,
+        "count_seconds": 12.12527869999758
+      },
+      {
+        "n": 10,
+        "N": 1007,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 6,
+        "qubits_full": 42,
+        "qubits_semiclassical": 23,
+        "cx": 228832,
+        "single_qubit": 380896,
+        "rz_arbitrary": 259478,
+        "rz_t": 61857,
+        "depth": 258311,
+        "t_count": 19233992.74827991,
+        "count_seconds": 11.56511429999955
+      },
+      {
+        "n": 11,
+        "N": 2047,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 46,
+        "qubits_semiclassical": 25,
+        "cx": 343167,
+        "single_qubit": 572936,
+        "rz_arbitrary": 414450,
+        "rz_t": 80649,
+        "depth": 287571,
+        "t_count": 31543241.18891877,
+        "count_seconds": 15.318721499992535
+      },
+      {
+        "n": 11,
+        "N": 2047,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 6,
+        "qubits_full": 46,
+        "qubits_semiclassical": 25,
+        "cx": 282207,
+        "single_qubit": 481496,
+        "rz_arbitrary": 323010,
+        "rz_t": 80649,
+        "depth": 277297,
+        "t_count": 24253175.50587376,
+        "count_seconds": 14.18879270000616
+      },
+      {
+        "n": 12,
+        "N": 4087,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 50,
+        "qubits_semiclassical": 27,
+        "cx": 510582,
+        "single_qubit": 827710,
+        "rz_arbitrary": 625320,
+        "rz_t": 102885,
+        "depth": 462793,
+        "t_count": 48686668.40169956,
+        "count_seconds": 25.047568699985277
+      },
+      {
+        "n": 12,
+        "N": 4087,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 6,
+        "qubits_full": 50,
+        "qubits_semiclassical": 27,
+        "cx": 409476,
+        "single_qubit": 676051,
+        "rz_arbitrary": 473661,
+        "rz_t": 102885,
+        "depth": 448227,
+        "t_count": 36334188.102275126,
+        "count_seconds": 20.98162800000864
+      },
+      {
+        "n": 13,
+        "N": 8137,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 54,
+        "qubits_semiclassical": 29,
+        "cx": 683283,
+        "single_qubit": 1102567,
+        "rz_arbitrary": 848861,
+        "rz_t": 128853,
+        "depth": 586523,
+        "t_count": 67203366.29571079,
+        "count_seconds": 30.27139049998368
+      },
+      {
+        "n": 13,
+        "N": 8137,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 6,
+        "qubits_full": 54,
+        "qubits_semiclassical": 29,
+        "cx": 525655,
+        "single_qubit": 866125,
+        "rz_arbitrary": 612419,
+        "rz_t": 128853,
+        "depth": 566549,
+        "t_count": 47655045.93315583,
+        "count_seconds": 26.593503300013253
+      },
+      {
+        "n": 14,
+        "N": 16351,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 58,
+        "qubits_semiclassical": 31,
+        "cx": 900804,
+        "single_qubit": 1445606,
+        "rz_arbitrary": 1132596,
+        "rz_t": 158841,
+        "depth": 741295,
+        "t_count": 91066856.34763077,
+        "count_seconds": 42.11074259999441
+      },
+      {
+        "n": 14,
+        "N": 16351,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 6,
+        "qubits_full": 58,
+        "qubits_semiclassical": 31,
+        "cx": 666486,
+        "single_qubit": 1094129,
+        "rz_arbitrary": 781119,
+        "rz_t": 158841,
+        "depth": 714903,
+        "t_count": 61599409.61489677,
+        "count_seconds": 32.25574459999916
+      },
+      {
+        "n": 15,
+        "N": 32743,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 62,
+        "qubits_semiclassical": 33,
+        "cx": 1153923,
+        "single_qubit": 1848172,
+        "rz_arbitrary": 1467294,
+        "rz_t": 193137,
+        "depth": 892967,
+        "t_count": 119609957.00562023,
+        "count_seconds": 52.18729150001309
+      },
+      {
+        "n": 15,
+        "N": 32743,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 6,
+        "qubits_full": 62,
+        "qubits_semiclassical": 33,
+        "cx": 818571,
+        "single_qubit": 1345144,
+        "rz_arbitrary": 964266,
+        "rz_t": 193137,
+        "depth": 858781,
+        "t_count": 76918609.62070239,
+        "count_seconds": 37.947241300018504
+      },
+      {
+        "n": 16,
+        "N": 65473,
+        "a": 2,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 66,
+        "qubits_semiclassical": 35,
+        "cx": 1473546,
+        "single_qubit": 2348554,
+        "rz_arbitrary": 1890665,
+        "rz_t": 232029,
+        "depth": 1102499,
+        "t_count": 156179666.16922677,
+        "count_seconds": 51.891161200008355
+      },
+      {
+        "n": 16,
+        "N": 65473,
+        "a": 2,
+        "variant": "approx",
+        "approximation_degree": 6,
+        "qubits_full": 66,
+        "qubits_semiclassical": 35,
+        "cx": 1008256,
+        "single_qubit": 1650619,
+        "rz_arbitrary": 1192733,
+        "rz_t": 232029,
+        "depth": 1059587,
+        "t_count": 96234019.97836664,
+        "count_seconds": 41.412578899995424
+      }
+    ],
+    "composed": [
+      {
+        "n": 16,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 66,
+        "qubits_semiclassical": 35,
+        "cx": 1492752.0,
+        "single_qubit": 2370961.0,
+        "rz_arbitrary": 1913075.0,
+        "rz_t": 232029.0,
+        "t_count": 158125674.15715584,
+        "count_seconds": 0.09643740000319667
+      },
+      {
+        "n": 16,
+        "variant": "approx",
+        "approximation_degree": 6,
+        "qubits_full": 66,
+        "qubits_semiclassical": 35,
+        "cx": 1032070.0,
+        "single_qubit": 1678402.0,
+        "rz_arbitrary": 1220516.0,
+        "rz_t": 232029.0,
+        "t_count": 98591885.23289354,
+        "count_seconds": 0.07362509999074973
+      },
+      {
+        "n": 32,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 130,
+        "qubits_semiclassical": 67,
+        "cx": 20239392.0,
+        "single_qubit": 31350305.0,
+        "rz_arbitrary": 27947235.0,
+        "rz_t": 1714365.0,
+        "t_count": 2632671965.0101976,
+        "count_seconds": 0.12593740000738762
+      },
+      {
+        "n": 32,
+        "variant": "approx",
+        "approximation_degree": 7,
+        "qubits_full": 130,
+        "qubits_semiclassical": 67,
+        "cx": 9364904.0,
+        "single_qubit": 15057005.0,
+        "rz_arbitrary": 11653935.0,
+        "rz_t": 1714365.0,
+        "t_count": 1054699952.3063209,
+        "count_seconds": 0.1208764000039082
+      },
+      {
+        "n": 64,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 258,
+        "qubits_semiclassical": 131,
+        "cx": 295841856.0,
+        "single_qubit": 451420225.0,
+        "rz_arbitrary": 425227715.0,
+        "rz_t": 13148541.0,
+        "t_count": 45054352332.7853,
+        "count_seconds": 0.23979140000301413
+      },
+      {
+        "n": 64,
+        "variant": "approx",
+        "approximation_degree": 8,
+        "qubits_full": 258,
+        "qubits_semiclassical": 131,
+        "cx": 85112952.0,
+        "single_qubit": 135290005.0,
+        "rz_arbitrary": 109097495.0,
+        "rz_t": 13148541.0,
+        "t_count": 10926683372.247026,
+        "count_seconds": 0.3001016000052914
+      },
+      {
+        "n": 128,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 514,
+        "qubits_semiclassical": 259,
+        "cx": 4513644672.0,
+        "single_qubit": 6830452865.0,
+        "rz_arbitrary": 6625024899.0,
+        "rz_t": 102925053.0,
+        "t_count": 780579914883.5533,
+        "count_seconds": 0.4340780000202358
+      },
+      {
+        "n": 128,
+        "variant": "approx",
+        "approximation_degree": 9,
+        "qubits_full": 514,
+        "qubits_semiclassical": 259,
+        "cx": 755102502.0,
+        "single_qubit": 1192787066.0,
+        "rz_arbitrary": 987359100.0,
+        "rz_t": 102925053.0,
+        "t_count": 108286447248.64786,
+        "count_seconds": 0.5495447999855969
+      },
+      {
+        "n": 256,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 1026,
+        "qubits_semiclassical": 515,
+        "cx": 70466011392.0,
+        "single_qubit": 106174030081.0,
+        "rz_arbitrary": 104547022595.0,
+        "rz_t": 814351869.0,
+        "t_count": 13565545018288.559,
+        "count_seconds": 0.8281831999775022
+      },
+      {
+        "n": 256,
+        "variant": "approx",
+        "approximation_degree": 10,
+        "qubits_full": 1026,
+        "qubits_semiclassical": 515,
+        "cx": 6631283346.0,
+        "single_qubit": 10420758364.0,
+        "rz_arbitrary": 8793750878.0,
+        "rz_t": 814351869.0,
+        "t_count": 1047561455178.0066,
+        "count_seconds": 0.8269266000133939
+      },
+      {
+        "n": 512,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 2050,
+        "qubits_semiclassical": 1027,
+        "cx": 1113479447040.0,
+        "single_qubit": 1673997468161.0,
+        "rz_arbitrary": 1661047008771.0,
+        "rz_t": 6478629885.0,
+        "t_count": 235405507275916.62,
+        "count_seconds": 1.5229893999930937
+      },
+      {
+        "n": 512,
+        "variant": "approx",
+        "approximation_degree": 11,
+        "qubits_full": 2050,
+        "qubits_semiclassical": 1027,
+        "cx": 57570065788.0,
+        "single_qubit": 90134182715.0,
+        "rz_arbitrary": 77183723325.0,
+        "rz_t": 6478629885.0,
+        "t_count": 9919516209831.299,
+        "count_seconds": 1.5801755999855231
+      },
+      {
+        "n": 1024,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 4098,
+        "qubits_semiclassical": 2051,
+        "cx": 17703901332480.0,
+        "single_qubit": 26585994396673.0,
+        "rz_arbitrary": 26482652994563.0,
+        "rz_t": 51684317181.0,
+        "t_count": 4070485958343535.0,
+        "count_seconds": 3.1409177999885287
+      },
+      {
+        "n": 1024,
+        "variant": "approx",
+        "approximation_degree": 12,
+        "qubits_full": 4098,
+        "qubits_semiclassical": 2051,
+        "cx": 496254339940.0,
+        "single_qubit": 774517616407.0,
+        "rz_arbitrary": 671176214297.0,
+        "rz_t": 51684317181.0,
+        "t_count": 92536592298168.97,
+        "count_seconds": 3.2171376000042073
+      },
+      {
+        "n": 2048,
+        "variant": "exact",
+        "approximation_degree": "",
+        "qubits_full": 8194,
+        "qubits_semiclassical": 4099,
+        "cx": 282368627705856.0,
+        "single_qubit": 423793732421633.0,
+        "rz_arbitrary": 422968050038787.0,
+        "rz_t": 412895686653.0,
+        "t_count": 7.008376329859888e+16,
+        "count_seconds": 6.160704000008991
+      },
+      {
+        "n": 2048,
+        "variant": "approx",
+        "approximation_degree": 13,
+        "qubits_full": 8194,
+        "qubits_semiclassical": 4099,
+        "cx": 4251180513098.0,
+        "single_qubit": 6617586798320.0,
+        "rz_arbitrary": 5791904415474.0,
+        "rz_t": 412895686653.0,
+        "t_count": 852535789772480.0,
+        "count_seconds": 6.034425799996825
+      }
+    ],
+    "sampling_check": {
+      "16_exact": {
+        "cx": 0.01303386524750505,
+        "rz_arbitrary": 0.011852972366865666,
+        "t_count": 0.012460059850688321
+      },
+      "16_approx": {
+        "cx": 0.023619001523422556,
+        "rz_arbitrary": 0.023293561928780404,
+        "t_count": 0.024501369214929847
+      }
+    },
+    "local_exponents": {
+      "exact": {
+        "cx": [
+          [
+            32,
+            3.7611195447454784
+          ],
+          [
+            64,
+            3.8695883241874243
+          ],
+          [
+            128,
+            3.9313947636869697
+          ],
+          [
+            256,
+            3.964562800379297
+          ],
+          [
+            512,
+            3.982003563321256
+          ],
+          [
+            1024,
+            3.9909204820774833
+          ],
+          [
+            2048,
+            3.9954405873238064
+          ]
+        ],
+        "t_count": [
+          [
+            32,
+            4.057384234797116
+          ],
+          [
+            64,
+            4.097066804082282
+          ],
+          [
+            128,
+            4.114807956379931
+          ],
+          [
+            256,
+            4.119256859985642
+          ],
+          [
+            512,
+            4.1171291558366585
+          ],
+          [
+            1024,
+            4.111981064604077
+          ],
+          [
+            2048,
+            4.1058072984053835
+          ]
+        ]
+      },
+      "approx": {
+        "cx": [
+          [
+            32,
+            3.181723380756116
+          ],
+          [
+            64,
+            3.1840425791261424
+          ],
+          [
+            128,
+            3.1492219027647637
+          ],
+          [
+            256,
+            3.1345436981171684
+          ],
+          [
+            512,
+            3.117958855011299
+          ],
+          [
+            1024,
+            3.107688953245156
+          ],
+          [
+            2048,
+            3.0987118954542914
+          ]
+        ],
+        "t_count": [
+          [
+            32,
+            3.419219911989425
+          ],
+          [
+            64,
+            3.3729510239933633
+          ],
+          [
+            128,
+            3.3089252270639626
+          ],
+          [
+            256,
+            3.2741102853777764
+          ],
+          [
+            512,
+            3.243234877764833
+          ],
+          [
+            1024,
+            3.2216823070155285
+          ],
+          [
+            2048,
+            3.20366452319031
+          ]
+        ]
+      }
+    },
+    "depth_fits": {
+      "exact": {
+        "coefficients": [
+          362.65116010147494,
+          -2181.0463263144693,
+          11219.216274256582
+        ],
+        "fit_sizes": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "holdout_relative_error": {
+          "15": 0.06927431439206,
+          "16": 0.0902352743624395
+        },
+        "extrapolated": {
+          "1024": 387118213767.8771,
+          "2048": 3106024750608.8735
+        }
+      },
+      "approx": {
+        "coefficients": [
+          343.3097029957741,
+          -2009.9995560529817,
+          10738.51611497429
+        ],
+        "fit_sizes": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "holdout_relative_error": {
+          "15": 0.07148144565436909,
+          "16": 0.09252913784855998
+        },
+        "extrapolated": {
+          "1024": 366529345637.59467,
+          "2048": 2940599336835.698
+        }
+      }
+    },
+    "fits": {
+      "exact": {
+        "cx": {
+          "fit_sizes": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "coefficient": 61.45384956443402,
+          "exponent": 3.631217228997193,
+          "exponent_stderr": 0.0497542859827681,
+          "r_squared": 0.9986875456412763,
+          "extrapolated": {
+            "1024": 5243269249679.85,
+            "2048": 64969192154070.805
+          }
+        },
+        "t_count": {
+          "fit_sizes": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "coefficient": 2118.899502910872,
+          "exponent": 4.038579030352259,
+          "exponent_stderr": 0.046372577198357266,
+          "r_squared": 0.9990779325306415,
+          "extrapolated": {
+            "1024": 3043999936523362.5,
+            "2048": 5.002395984267953e+16
+          }
+        },
+        "depth": {
+          "fit_sizes": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "coefficient": 259.30218575654266,
+          "exponent": 3.004717786887611,
+          "exponent_stderr": 0.1180271403566986,
+          "r_squared": 0.989314647026513,
+          "extrapolated": {
+            "1024": 287678894541.2919,
+            "2048": 2308969432766.563
+          }
+        }
+      },
+      "approx": {
+        "cx": {
+          "fit_sizes": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "coefficient": 136.82048785744811,
+          "exponent": 3.213316280623283,
+          "exponent_stderr": 0.05291196984010792,
+          "r_squared": 0.9981055836367798,
+          "extrapolated": {
+            "1024": 644461525338.2032,
+            "2048": 5977252204951.406
+          }
+        },
+        "t_count": {
+          "fit_sizes": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "coefficient": 5510.783392548894,
+          "exponent": 3.528022467686785,
+          "exponent_stderr": 0.06236589754349717,
+          "r_squared": 0.9978173667452467,
+          "extrapolated": {
+            "1024": 229942486029340.84,
+            "2048": 2652526983626904.0
+          }
+        },
+        "depth": {
+          "fit_sizes": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "coefficient": 267.9836277455954,
+          "exponent": 2.9782839359812194,
+          "exponent_stderr": 0.12163564092836943,
+          "r_squared": 0.988458927587624,
+          "extrapolated": {
+            "1024": 247534801073.1076,
+            "2048": 1950693629320.5066
+          }
+        }
+      }
+    },
+    "published": {
+      "gidney_ekera_2021": {
+        "logical_qubits": 6189.056,
+        "toffolis": 2624225017.856
+      },
+      "gidney_2025": {
+        "logical_qubits": 1399.0,
+        "toffolis": 6500000000.0
+      }
+    },
+    "classical": {
+      "trial_division": {
+        "log10_offset": -0.3928818487247856,
+        "rate": 0.5
+      },
+      "pollard_rho_brent": {
+        "log10_offset": 0.13362677473703588,
+        "rate": 0.25
+      }
+    },
+    "accuracy_check_n15": [
+      {
+        "degree": "exact",
+        "success": 0.5
+      },
+      {
+        "degree": 1,
+        "success": 0.3443658240972155
+      },
+      {
+        "degree": 2,
+        "success": 0.39920678747539456
+      },
+      {
+        "degree": 3,
+        "success": 0.48926669643807247
+      }
+    ],
+    "epsilon_total": 0.01,
+    "fit_min_n": 8
+  }
+}

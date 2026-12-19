@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qcrypto"
+version = "0.1.0"
+description = "Breaking and defending key exchange: quantum attacks on RSA and attacks on BB84 QKD."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "qiskit>=1.0",
+    "qiskit-aer>=0.14",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "hypothesis>=6.100",
+    "ruff>=0.6",
+    "sympy>=1.12", # tests only: cross-checks of number theory (PLAN.md rule 3)
+]
+report = ["jupyter", "tqdm"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "experiments"]
+extend-exclude = ["notebooks", "report"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",  # pycodestyle + pyflakes
+    "I",            # import sorting
+    "B",            # bugbear
+    "UP",           # pyupgrade
+    "SIM",          # simplifications
+    "NPY",          # numpy-specific (flags legacy global np.random API)
+    "PT",           # pytest style
+    "RUF",
+    "D",            # docstrings on every public function (PLAN.md rule 5)
+    "ANN",          # type hints everywhere (PLAN.md rule 8)
+]
+ignore = [
+    "D105", "D107",                 # magic methods / __init__ documented on the class
+    "RUF001", "RUF002", "RUF003",   # allow mathematical unicode (φ, −, ≈, ⟩) in strings/docs
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "ANN"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+markers = ["slow: long-running tests (deselect with -m 'not slow')"]
+# Turn warnings into errors so deprecated Qiskit/NumPy APIs are caught early (PLAN.md rule 9).
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["qcrypto"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

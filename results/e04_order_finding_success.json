@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "experiment": "e04_order_finding_success",
+    "seed": 20261204,
+    "params": {
+      "quick": false,
+      "full_shots_15": 4000,
+      "semi_shots_15": 1000,
+      "full_shots_21": 4000,
+      "semi_shots_21": 400,
+      "bases_21": []
+    },
+    "timestamp_utc": "2026-12-18T16:44:54+00:00",
+    "git_commit": "unknown",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.12.3",
+    "packages": {
+      "qcrypto": "0.1.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "qiskit": "2.6.3",
+      "qiskit-aer": "0.18.4"
+    }
+  },
+  "summary": {
+    "runs": 36,
+    "theory_in_ci999": 36,
+    "mean_theory_15": 0.5,
+    "mean_theory_21": 0.4377626810372266
+  }
+}
