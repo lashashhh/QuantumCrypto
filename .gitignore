@@ -13,6 +13,7 @@ dist/
 .coverage
 htmlcov/
 .ipynb_checkpoints/
+notebooks/*.html
 
 # Experiment results (JSON/CSV, ~0.5 MB) are tracked: the report notebook loads them
 # instead of re-running long experiments. Regenerate with `make experiments`.

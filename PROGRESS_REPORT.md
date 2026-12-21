@@ -4,9 +4,11 @@ A running log of what has been built, what went wrong along the way and how it
 was fixed, the deviations from `PLAN.md`, and the status of every reference.
 Updated at the end of every phase. Dates are 2026-12-18 unless stated.
 
-**Status:** Phases 0–11 complete (Phase 11: the stretch goals), plus a citation
-clean-up pass. 1044 tests pass (about 5 min; `-m "not slow"` skips the 15 slow ones),
-`ruff` is clean, every `qkd/` module has 100 % branch coverage and the Phase 5 modules
+**Status:** Phases 0–12 complete. Phase 12 is the report: `notebooks/report.ipynb`
+loads the saved results and walks through every experiment without rerunning
+anything, and `README.md` carries the full experiments → figures table.
+1044 tests pass (about 5 min; `-m "not slow"` skips the 15 slow ones), `ruff`
+is clean, every `qkd/` module has 100 % branch coverage and the Phase 5 modules
 99–100 %. Phases 0–10 are committed and pushed (`d676eef`), Phase 11 as `4454322`.
 
 ---
@@ -1223,6 +1225,51 @@ The tests assert both the bracket and the `Q_tol` agreement.
 **Result:** 1044 tests (86 new); `tasks.py check` passes (ruff clean, 5 min 6 s); the
 new modules `quadratic_sieve.py`, `numtheory.py`, `finite_key.py` and `e91.py` have
 100 % branch coverage.
+
+---
+
+## Phase 12 — Report
+
+Date: 2026-12-21.
+
+### What was built
+
+- `notebooks/report.ipynb`: a 33-cell notebook that loads every saved
+  `results/*.json`/`*.csv`, displays each `figures/*.png`, and explains every
+  experiment in prose. It introduces the research question, groups experiments
+  by part (RSA then BB84), ends with a list of what the project did not do, and
+  states how to reproduce it.
+- No third-party notebook deps: tables are rendered from `csv` and `json` via a
+  small `show_table` helper (Markdown output). `pandas` is not installed in the
+  project venv.
+- `README.md`: a "Report" section pointing at the notebook and a trimmed
+  experiments → figures table that covers all 14 experiments.
+- `tasks.py report` executes `notebooks/report.ipynb` to HTML; it was already
+  wired in Phase 0 and now finds the notebook.
+
+### Verification
+
+- `jupyter nbconvert --execute --to html notebooks/report.ipynb` runs end to end
+  with the current `results/` and `figures/` directories and writes
+  `notebooks/report.html` (≈ 4.8 MB, 15 embedded PNGs).
+- The notebook does not re-run any experiment; the cells only read CSV/JSON and
+  display PNGs, so the execution time is a few seconds.
+
+### Trials and errors
+
+1. **No pandas in the venv.** The first draft used `pd.DataFrame` and
+   `pd.read_csv` for tables. `nbconvert` failed with `ModuleNotFoundError`.
+   Replaced with a stdlib helper (`show_table`) that formats a list of dicts as
+   a Markdown table, keeping the dependency footprint unchanged.
+2. **Default Windows codec vs the utf-8 notebook.** `json.load(open(...))` in a
+   smoke-test cmd failed with `UnicodeDecodeError` on cp1252. Not a notebook
+   bug (the harness Python is Python 3.10, not the project venv); the venv
+   Python reads it fine.
+
+### Result
+
+Phases 0–12 complete. The report notebook renders end to end from the saved
+artefacts, and the README's experiments → figures table is final.
 
 ---
 

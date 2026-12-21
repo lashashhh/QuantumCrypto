@@ -30,7 +30,14 @@ Tests marked `slow` (the 22-qubit N = 21 statevector, Shor on 21/33/35, the full
 sweep) take a few minutes. They are part of `make check`; for a quick loop run
 `python tasks.py test -m "not slow"`.
 
-## Experiments so far
+## Report
+
+`notebooks/report.ipynb` loads the saved CSV/JSON from `results/` and the PNG
+figures from `figures/` and walks through every experiment. It does **not**
+rerun anything, so it opens in seconds. Execute it with `python tasks.py report`
+(or `jupyter nbconvert --execute --to html notebooks/report.ipynb`).
+
+## Experiments → figures
 
 Each script takes `--quick` (under a minute), `--seed S`, `--plot-only` and `--out-root DIR`.
 
@@ -51,4 +58,7 @@ Each script takes `--quick` (under a minute), `--seed S`, `--plot-only` and `--o
 | E13 | `experiments/e13_finite_key.py` | `figures/e13_finite_key.{pdf,png}` |
 | E14 | `experiments/e14_chsh.py` | `figures/e14_chsh.{pdf,png}` |
 
-The full experiments → figures table will be completed in Phase 12.
+Raw data lands in `results/<id>.{csv,json}`; figures in `figures/<id>.{pdf,png}`.
+The project has 14 experiments, covering Part A (RSA, E1–E6) and Part B (BB84,
+E7–E14). See `PROGRESS_REPORT.md` for the trial-by-trial log and
+`notebooks/report.ipynb` for a narrative tour.
